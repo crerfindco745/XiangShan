@@ -167,7 +167,7 @@ class ICachePrefetchPipe(implicit p: Parameters) extends ICacheModule
   //       so we need only one Itlb port to get pAddr / itlbException,
   //       and we can simply use vAddr of first cacheline to send Itlb request.
   private val itlbVAddr  = Mux(s1_needItlb, s1_req(0).startVAddr, s0_req(0).startVAddr)
-  private val itlbFullVa = itlbVAddr.signExt(XLEN).toUInt
+  private val itlbFullVa = Mux(s1_needItlb, s1_req(0).fullVa, s0_req(0).fullVa)
 
   toItlb.valid               := s1_needItlb || s0_valid
   toItlb.bits                := DontCare

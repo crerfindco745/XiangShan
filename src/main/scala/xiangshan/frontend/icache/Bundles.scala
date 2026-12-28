@@ -314,6 +314,7 @@ object PrefetchSource {
 
 class PrefetchReqBundle(implicit p: Parameters) extends ICacheBundle {
   val startVAddr:       GuardedPc      = GuardedPc()
+  val fullVa:           UInt           = UInt(XLEN.W)
   val nextLineVAddr:    GuardedPc      = GuardedPc()
   val vSetIdx:          Vec[UInt]      = Vec(PortNumber, UInt(idxBits.W))
   val isCrossLine:      Bool           = Bool()

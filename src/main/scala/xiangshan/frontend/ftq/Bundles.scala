@@ -65,6 +65,7 @@ class ResolveEntry(implicit p: Parameters) extends FtqBundle {
 
 class PrefetchQueueEntry(implicit p: Parameters) extends FtqBundle {
   val vAddr:  GuardedPc      = GuardedPc()
+  val fullVa: UInt           = UInt(XLEN.W)
   val source: PrefetchSource = new PrefetchSource
 }
 
@@ -138,6 +139,7 @@ class FtqToMainPipeBundle(implicit p: Parameters) extends FtqBundle {
 
 class FtqPrefetchReq(implicit p: Parameters) extends FtqBundle with ICacheCacheLineHelper {
   val startVAddr:    GuardedPc      = GuardedPc()
+  val fullVa:        UInt           = UInt(XLEN.W)
   val nextLineVAddr: GuardedPc      = GuardedPc()
   val isCrossLine:   Bool           = Bool()
   val vSetIdx:       Vec[UInt]      = Vec(PortNumber, UInt(idxBits.W))
@@ -147,6 +149,7 @@ class FtqPrefetchReq(implicit p: Parameters) extends FtqBundle with ICacheCacheL
 
   def fromFtqEntry(entry: FtqEntry): FtqPrefetchReq = {
     startVAddr    := entry.startPc
+    fullVa        := entry.startPc.signExt(XLEN).toUInt
     nextLineVAddr := entry.startPc + blockBytes.U
     isCrossLine   := super.isCrossLine(startVAddr, entry.endPosition)
     vSetIdx       := VecInit(get_idx(startVAddr), get_idx(startVAddr) + 1.U)
@@ -156,6 +159,7 @@ class FtqPrefetchReq(implicit p: Parameters) extends FtqBundle with ICacheCacheL
 
   def fromPrefetchQueueEntry(entry: PrefetchQueueEntry): FtqPrefetchReq = {
     startVAddr    := entry.vAddr
+    fullVa        := entry.fullVa
     nextLineVAddr := DontCare
     isCrossLine   := false.B
     vSetIdx       := VecInit(get_idx(startVAddr), DontCare)
